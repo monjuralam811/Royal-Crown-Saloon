@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Crown Salon - Smart Booking, Staff & Accounts App</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='100%25' stop-color='%23022c22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 42l8-18 8 10 8-10 8 18H16z' fill='%23d4af37'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23fde047'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --primary: #064e3b;
+      --primary-dark: #022c22;
+      --primary-light: #047857;
+      --gold: #d4af37;
+      --gold-soft: #fef9c3;
+      --gold-bg: #fffbeb;
+      --danger: #dc2626;
+      --success: #059669;
+      --info: #0369a1;
+      --bg: #f0f4f2;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), #065f46);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 14px rgba(2, 44, 34, 0.35);
+      border-bottom: 3px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .app-logo-badge {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: rgba(212, 175, 55, 0.16); border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 1.5rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
+    .brand p { margin: 2px 0 0; font-size: 0.83rem; color: #e2e8f0; }
+    .brand p strong { color: #fde047; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .live-ticker-wrap {
+      background: var(--primary-dark); color: #ffffff;
+      border-bottom: 2px solid var(--gold); overflow: hidden;
+      white-space: nowrap; padding: 8px 0; display: flex; align-items: center;
+    }
+    .ticker-badge {
+      background: var(--gold); color: var(--primary-dark); font-weight: 800;
+      font-size: 0.78rem; padding: 3px 10px; border-radius: 999px;
+      margin-left: 14px; z-index: 2; flex-shrink: 0;
+    }
+    .ticker-track {
+      display: inline-block; padding-left: 20px;
+      animation: tickerScroll 30s linear infinite; font-size: 0.88rem; font-weight: 600;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-chip { display: inline-block; margin-right: 24px; color: #fde047; }
+    .ticker-chip span { color: #ffffff; }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .status-pill {
+      padding: 6px 12px; border-radius: 999px; font-weight: 700;
+      font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-open { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .status-closed { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .status-open .dot { background: #16a34a; }
+    .status-closed .dot { background: #dc2626; }
+
+    .mode-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.12); padding: 4px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.4); }
+    .mode-btn {
+      border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer;
+      font-weight: 700; font-size: 0.82rem; color: #f8fafc; background: transparent;
+    }
+    .mode-btn.active { background: var(--gold); color: var(--primary-dark); }
+
+    .container { max-width: 1220px; margin: 18px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 18px; margin-bottom: 16px;
+      border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(2, 44, 34, 0.06);
+    }
+    .card h2, .card h3 { margin-top: 0; color: var(--primary); }
+
+    .sub-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .sub-btn {
+      padding: 9px 14px; border: 1px solid var(--border); background: #ffffff;
+      border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; color: var(--text);
+    }
+    .sub-btn.active {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: var(--gold); border-color: var(--gold);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; background: #ffffff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,0.2); }
+
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-gold { background: linear-gradient(135deg, #d4af37, #b48a1e); color: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-info { background: var(--info); color: #ffffff; }
+    .btn-outline { background: #ffffff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 5px 9px; font-size: 0.77rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #ecfdf5; font-weight: 700; color: var(--primary-dark); border-bottom: 2px solid var(--gold); }
+
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; display: inline-block; }
+    .badge-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-gold { background: var(--gold-soft); color: #854d0e; border: 1px solid var(--gold); }
+    .badge-blue { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .badge-dark { background: var(--primary-dark); color: var(--gold); }
+
+    .stat-box {
+      background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--gold);
+      border-radius: 10px; padding: 13px;
+    }
+    .stat-box .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-box .val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; color: var(--primary-dark); }
+
+    .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; margin-top: 10px; }
+    .service-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 10px; background: #fff;
+      cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .service-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .service-card.selected { border-color: var(--primary); background: #ecfdf5; box-shadow: 0 0 0 2px var(--gold); }
+    .service-img {
+      width: 100%; height: 112px; border-radius: 8px; background: #e2e8f0; border: 1px solid #cbd5e1;
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow: hidden;
+    }
+    .service-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-weight: 700; font-size: 0.82rem;
+    }
+    .cat-pill.active { background: var(--primary); color: var(--gold); border-color: var(--gold); }
+
+    .preview-box {
+      background: var(--gold-bg); border: 1px solid var(--gold); padding: 10px 12px;
+      border-radius: 8px; font-size: 0.87rem; margin-top: 8px; color: var(--primary-dark);
+    }
+    .closed-banner {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-weight: 600;
+    }
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 44, 34, 0.62);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 300;
+    }
+    .modal-card {
+      background: #ffffff; border-radius: 14px; padding: 20px; width: 100%; max-width: 620px;
+      max-height: 90vh; overflow-y: auto; border: 2px solid var(--gold);
+    }
+    .thumb-sm { width: 52px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="app-logo-badge">✂️</div>
+    <div>
+      <h1 id="hdrSalonName">Royal Crown Salon</h1>
+      <p>Owner: <strong id="hdrOwnerName">Owner</strong> | Smart Booking, Staff & Accounts</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="sheetSyncBadge" class="badge badge-gold">Sheet: Local Ready</span>
+    <div id="liveStatusPill" class="status-pill status-open">
+      <span class="dot"></span> <span id="liveStatusText">সেলুন খোলা (OPEN)</span>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="btnCustomerMode" onclick="switchPortal('customer')">💈 Customer</button>
+      <button class="mode-btn" id="btnStaffMode" onclick="openStaffGate()">✂️ Staff Login</button>
+      <button class="mode-btn" id="btnAdminMode" onclick="openAdminGate()">🔐 Admin</button>
+    </div>
+  </div>
+</header>
+
+<div id="topLiveTicker" class="live-ticker-wrap">
+  <div class="ticker-badge">✨ OFFER & RATES</div>
+  <div id="tickerContent" class="ticker-track"></div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== CUSTOMER PORTAL ==================== -->
+  <div id="customerPortal">
+    <div id="customerClosedBanner" class="closed-banner hidden">
+      ⚠️ সেলুন এখন বন্ধ আছে। আপনি চাইলে অগ্রিম অ্যাপয়েন্টমেন্ট বুক করে রাখতে পারেন।
+    </div>
+
+    <div class="sub-nav">
+      <button class="sub-btn active" onclick="showCustTab('custBookTab', this)">✂️ বুকিং করুন</button>
+      <button class="sub-btn" onclick="showCustTab('custTrackTab', this)">📱 আমার বুকিং ও নতুন সময় দেখুন</button>
+    </div>
+
+    <div id="custBookTab" class="grid-2">
+      <div class="card">
+        <h2>১. সার্ভিস ও ডিজাইন সিলেক্ট করুন</h2>
+        <div class="cat-pills" id="custCatPills"></div>
+        <div id="custServiceGrid" class="service-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>২. অ্যাপয়েন্টমেন্ট বুকিং করুন</h2>
+        <div class="preview-box" style="margin-bottom:12px;">
+          নির্বাচিত সার্ভিস: <strong id="selectedServicesText">কোনোটিই নির্বাচন করা হয়নি</strong><br>
+          মোট বিল: <strong style="font-size:1.1rem;">৳ <span id="custCartTotal">0</span></strong>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>আপনার মোবাইল নম্বর * (আগের স্টাফ ও বুকিং দেখতে)</label>
+            <input type="tel" id="bkCustPhone" placeholder="01XXXXXXXXX" oninput="checkPreviousStaffHistory()" />
+          </div>
+          <div>
+            <label>আপনার নাম *</label>
+            <input type="text" id="bkCustName" placeholder="কাস্টমারের নাম" />
+          </div>
+        </div>
+
+        <div id="prevStaffHintBox" class="preview-box hidden" style="background:#ecfdf5; border-color:#059669;"></div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label>তারিখ *</label><input type="date" id="bkDate" onchange="renderStaffSlotInfo()" /></div>
+          <div><label>সময় *</label><input type="time" id="bkTime" value="18:00" onchange="renderStaffSlotInfo()" /></div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label>কোন স্টাফকে দিয়ে কাটাতে চান? *</label>
+          <select id="bkStaffSelect" onchange="renderStaffSlotInfo()"></select>
+        </div>
+
+        <div id="slotConflictBox" class="closed-banner hidden" style="margin-top:10px;"></div>
+
+        <div style="margin-top:10px;">
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="bkNote" placeholder="বিশেষ কোনো স্টাইল বা নির্দেশনা..." />
+        </div>
+
+        <button class="btn btn-gold" style="width:100%; justify-content:center; margin-top:14px;" onclick="submitBooking()">
+          ✅ বুকিং পাঠান (সরাসরি Staff ID-তে যাবে)
+        </button>
+      </div>
+    </div>
+
+    <div id="custTrackTab" class="card hidden">
+      <h2>📱 আমার বুকিং স্ট্যাটাস ও Staff-এর নতুন সময়</h2>
+      <p style="color:var(--muted); font-size:0.86rem;">আপনার মোবাইল নম্বর দিন। Staff যদি নতুন সময় দেয়, এখান থেকে <strong>OK / Accept Time</strong>, <strong>Another Day/Time Request</strong>, অথবা <strong>Cancel</strong> করতে পারবেন।</p>
+      <div style="display:flex; gap:10px; max-width:440px; margin-bottom:14px;">
+        <input type="tel" id="trackPhoneInput" placeholder="01XXXXXXXXX" />
+        <button class="btn btn-primary" onclick="renderCustomerBookings()">খুঁজুন</button>
+      </div>
+      <div id="custBookingList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== STAFF PERSONAL PORTAL ==================== -->
+  <div id="staffPortal" class="hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 style="margin:0;">👤 <span id="stfPortalName">Staff</span> (<span id="stfPortalId"></span>)</h2>
+        <div style="font-size:0.84rem; color:var(--muted);">বুকিং Accept / Reject / Reschedule, কমিশন, উপস্থিতি ও অ্যাডভান্স হিসাব</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="openChangeStaffPassModal()">🔑 Password পরিবর্তন</button>
+        <button class="btn btn-outline btn-sm" onclick="switchPortal('customer')">লগআউট</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📥 আমার ID-তে আসা বুকিং (Accept / Reject / New Time)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ/সময়</th>
+              <th>কাস্টমার</th>
+              <th>সার্ভিস</th>
+              <th>বিল / কমিশন</th>
+              <th>স্ট্যাটাস</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="stfBookingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div><label>মাস নির্বাচন করুন</label><input type="month" id="stfMonthFilter" onchange="renderStaffPortal()" /></div>
+    </div>
+
+    <div class="grid-4" id="stfStatsGrid" style="margin-bottom:16px;"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📅 আমার উপস্থিতি ও ছুটি (Attendance & Leave)</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>তারিখ</th><th>স্ট্যাটাস</th><th>নোট</th></tr></thead><tbody id="stfAttBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>💵 আমার অ্যাডভান্স হিসাব</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>বিবরণ</th></tr></thead><tbody id="stfAdvBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>✂️ আমার সম্পন্ন ও গৃহীত সার্ভিস (Commission Report)</h3>
+      <div class="table-wrap">
+        <table><thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>সার্ভিস</th><th>বিল (৳)</th><th>কমিশন (৳)</th></tr></thead><tbody id="stfWorkBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PANEL ==================== -->
+  <div id="adminPortal" class="hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <strong>Admin Panel: <span id="admSalonLabel">Royal Crown Salon</span></strong>
+        <div style="font-size:0.82rem; color:var(--muted);">Admin Accept/Reject করে না — শুধু Staff রিপোর্ট, কমিশন, বেতন ও Accounts মনিটর করে</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="syncFromGoogleSheet(true)">🔄 Pull Sheet</button>
+        <button class="btn btn-gold btn-sm" onclick="pushToGoogleSheet(true)">☁️ Push Sheet</button>
+        <button id="toggleSalonBtn" class="btn btn-success btn-sm" onclick="toggleSalonOpen()">🟢 খোলা</button>
+        <button class="btn btn-outline btn-sm" onclick="switchPortal('customer')">লগআউট</button>
+      </div>
+    </div>
+
+    <div class="sub-nav">
+      <button class="sub-btn active" onclick="showAdmTab('admBookingsTab', this)">📊 Staff Booking রিপোর্ট</button>
+      <button class="sub-btn" onclick="showAdmTab('admAccountsTab', this)">📒 Accounts (Receipts & Payments)</button>
+      <button class="sub-btn" onclick="showAdmTab('admServicesTab', this)">✂️ ডিজাইন ও ছবি</button>
+      <button class="sub-btn" onclick="showAdmTab('admStaffTab', this)">👥 স্টাফ ও ID কন্ট্রোল</button>
+      <button class="sub-btn" onclick="showAdmTab('admAttTab', this)">📅 উপস্থিতি</button>
+      <button class="sub-btn" onclick="showAdmTab('admPayrollTab', this)">💰 বেতন ও কমিশন</button>
+      <button class="sub-btn" onclick="showAdmTab('admSettingsTab', this)">⚙️ সেটিংস</button>
+    </div>
+
+    <!-- Admin Booking & Staff Response Report -->
+    <div id="admBookingsTab" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h3 style="margin:0;">📊 Staff Accept / Reject / Reschedule রিপোর্ট</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="admStatusFilter" style="width:auto;" onchange="renderAdminBookings()">
+            <option value="ALL">সব বুকিং</option>
+            <option value="Sent to Staff">Waiting Staff</option>
+            <option value="Time Proposed">Time Proposed</option>
+            <option value="Customer Reschedule Req">Customer Re-Req</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-success btn-sm" onclick="downloadBookingsCSV()">⬇️ CSV</button>
+        </div>
+      </div>
+      <div class="grid-4" id="admBookingStats" style="margin-bottom:12px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ/সময়</th>
+              <th>কাস্টমার</th>
+              <th>সার্ভিস</th>
+              <th>স্টাফ</th>
+              <th>বিল / Comm</th>
+              <th>স্ট্যাটাস</th>
+              <th>Remarks / Proposed Time</th>
+              <th>Billing Action</th>
+            </tr>
+          </thead>
+          <tbody id="admBookingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Accounts / Receipts & Payments / Income & Expenses -->
+    <div id="admAccountsTab" class="hidden">
+      <div class="card">
+        <h3>➕ Receipts & Payments / Income & Expenses Entry</h3>
+        <div class="grid-4">
+          <div>
+            <label>ধরন (Type) *</label>
+            <select id="accEntryType">
+              <option value="RECEIPT">Receipt / Income (আয় / জমা)</option>
+              <option value="PAYMENT">Payment / Expense (ব্যয় / খরচ)</option>
+            </select>
+          </div>
+          <div><label>তারিখ *</label><input type="date" id="accEntryDate" /></div>
+          <div>
+            <label>মাধ্যম (Mode)</label>
+            <select id="accEntryMode">
+              <option value="Cash">Cash</option>
+              <option value="bKash/Nagad">bKash/Nagad</option>
+              <option value="Bank">Bank</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div><label>টাকার পরিমাণ (৳) *</label><input type="number" step="0.01" id="accEntryAmt" placeholder="500" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>খাত / Category</label>
+            <select id="accEntryCat">
+              <option value="Salon Service">Salon Service</option>
+              <option value="House Rent">House Rent</option>
+              <option value="Staff Salary/Advance">Staff Salary/Advance</option>
+              <option value="Cosmetics & Products">Cosmetics & Products</option>
+              <option value="Utility / Electricity">Utility / Electricity</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div><label>বিবরণ (Particulars)</label><input type="text" id="accEntryNote" placeholder="যেমন: বিদ্যুৎ বিল / কাস্টমার পেমেন্ট" /></div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="addAccountEntry()">💾 খাতায় সংরক্ষণ করুন</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h3 style="margin:0;">📒 Receipts & Payments / Income-Expense Statement</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="month" id="accStatementMonth" style="width:auto;" onchange="renderAccountsLedger()" />
+            <button class="btn btn-primary btn-sm" onclick="printAccountsStatement()">🖨️ Print</button>
+          </div>
+        </div>
+        <div class="grid-4" id="accSummaryCards" style="margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>তারিখ</th><th>Type</th><th>Category</th><th>Mode</th><th>বিবরণ</th><th>Receipt/Income</th><th>Payment/Expense</th><th>Action</th></tr>
+            </thead>
+            <tbody id="accLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <div id="admServicesTab" class="hidden">
+      <div class="card">
+        <h3>➕ নতুন সার্ভিস বা ডিজাইন যোগ করুন</h3>
+        <div class="grid-3">
+          <div>
+            <label>ক্যাটাগরি *</label>
+            <select id="srvCat">
+              <option value="Hair Cut">Hair Cut</option>
+              <option value="Shaving">Shaving</option>
+              <option value="Hair Color">Hair Color</option>
+              <option value="Facial & Care">Facial & Care</option>
+            </select>
+          </div>
+          <div><label>নাম *</label><input type="text" id="srvName" placeholder="Skin Fade Cut" /></div>
+          <div><label>মূল্য (৳) *</label><input type="number" id="srvPrice" placeholder="250" /></div>
+        </div>
+        <div style="margin-top:10px;"><label>ছবি (ঐচ্ছিক)</label><input type="file" id="srvImgFile" accept="image/*" /></div>
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="addNewService()">💾 সেভ করুন</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table><thead><tr><th>ছবি</th><th>ক্যাটাগরি</th><th>নাম</th><th>দর</th><th>Action</th></tr></thead><tbody id="admServicesBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- Staff -->
+    <div id="admStaffTab" class="hidden">
+      <div class="card">
+        <h3>👥 স্টাফ ম্যানেজমেন্ট (১০ জন স্টাফ, নাম, কমিশন %, ID Off/On)</h3>
+        <button class="btn btn-primary btn-sm" style="margin-bottom:10px;" onclick="openStaffModal()">➕ নতুন স্টাফ</button>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>নাম</th><th>ফোন</th><th>বেতন</th><th>কমিশন</th><th>অবস্থা</th><th>Action</th></tr></thead><tbody id="admStaffBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div id="admAttTab" class="card hidden">
+      <h3>📅 দৈনিক স্টাফ উপস্থিতি</h3>
+      <div style="max-width:240px; margin-bottom:12px;"><input type="date" id="attDateInput" onchange="renderAdminAttendance()" /></div>
+      <div class="table-wrap"><table><thead><tr><th>স্টাফ</th><th>ID</th><th>স্ট্যাটাস</th><th>নোট</th></tr></thead><tbody id="admAttBody"></tbody></table></div>
+    </div>
+
+    <!-- Payroll -->
+    <div id="admPayrollTab" class="hidden">
+      <div class="card">
+        <h3>💵 অ্যাডভান্স এন্ট্রি</h3>
+        <div class="grid-4">
+          <div><label>স্টাফ</label><select id="advStaffSelect"></select></div>
+          <div><label>তারিখ</label><input type="date" id="advDate" /></div>
+          <div><label>টাকা (৳)</label><input type="number" id="advAmount" /></div>
+          <div><label>নোট</label><input type="text" id="advNote" /></div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:10px;" onclick="addStaffAdvance()">💾 সেভ</button>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">💰 মাসিক বেতন, কমিশন ও অ্যাডভান্স</h3>
+          <input type="month" id="payrollMonth" style="width:auto;" onchange="renderAdminPayroll()" />
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>স্টাফ</th><th>কাস্টমার</th><th>সেল</th><th>কমিশন</th><th>বেতন</th><th>অ্যাডভান্স</th><th>Absent</th><th>নিট পাওনা</th><th>Status</th></tr></thead><tbody id="admPayrollBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="admSettingsTab" class="card hidden">
+      <h3>⚙️ সেটিংস</h3>
+      <div class="grid-2">
+        <div><label>Salon Name</label><input type="text" id="setSalonName" /></div>
+        <div><label>Owner Name</label><input type="text" id="setOwnerName" /></div>
+        <div><label>Admin PIN</label><input type="password" id="setAdminPin" autocomplete="new-password" /></div>
+        <div><label>Slot Gap / Duration (Minutes)</label><input type="number" id="setSlotGap" min="10" max="180" value="30" /></div>
+      </div>
+      <div style="margin-top:10px;"><label>Ticker Notice</label><input type="text" id="setTickerNotice" /></div>
+      <div style="margin-top:10px;"><label>Google Apps Script Web App URL</label><input type="text" id="setSheetUrl" /></div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSettings()">💾 সেভ করুন</button>
+        <button class="btn btn-outline" onclick="exportBackupJSON()">⬇️ Backup JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Propose New Time Modal -->
+<div id="proposeTimeModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:440px;">
+    <h3>🕒 নতুন সময় প্রস্তাব করুন (Propose Time)</h3>
+    <input type="hidden" id="propBookingId" />
+    <div><label>নতুন তারিখ *</label><input type="date" id="propDate" /></div>
+    <div style="margin-top:10px;"><label>নতুন সময় *</label><input type="time" id="propTime" /></div>
+    <div style="margin-top:10px;"><label>নোট / কারণ</label><input type="text" id="propNote" placeholder="যেমন: ৩টায় ফ্রি আছি" /></div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="document.getElementById('proposeTimeModal').classList.add('hidden')">বাতিল</button>
+      <button class="btn btn-info" onclick="submitStaffProposedTime()">📤 Customer-কে পাঠান</button>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Edit Modal -->
+<div id="staffModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3>স্টাফ তথ্য</h3>
+    <input type="hidden" id="editStaffIdx" value="-1" />
+    <div class="grid-2">
+      <div><label>ID *</label><input type="text" id="mStfId" /></div>
+      <div><label>নাম *</label><input type="text" id="mStfName" /></div>
+      <div><label>ফোন</label><input type="text" id="mStfPhone" /></div>
+      <div><label>পাসওয়ার্ড</label><input type="password" id="mStfPass" autocomplete="new-password" /></div>
+      <div><label>বেতন (৳)</label><input type="number" id="mStfSalary" /></div>
+      <div><label>কমিশন (%)</label><input type="number" id="mStfComm" /></div>
+    </div>
+    <div style="margin-top:10px;">
+      <label>ID অবস্থা</label>
+      <select id="mStfActive"><option value="true">Active</option><option value="false">ID OFF</option></select>
+    </div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeStaffModal()">বাতিল</button>
+      <button class="btn btn-gold" onclick="saveStaffFromModal()">💾 সেভ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Password Modal -->
+<div id="staffPassModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:400px;">
+    <h3>🔑 পাসওয়ার্ড পরিবর্তন</h3>
+    <div><label>বর্তমান পাসওয়ার্ড</label><input type="password" id="oldStfPass" autocomplete="current-password" /></div>
+    <div style="margin-top:8px;"><label>নতুন পাসওয়ার্ড</label><input type="password" id="newStfPass" autocomplete="new-password" /></div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="document.getElementById('staffPassModal').classList.add('hidden')">বাতিল</button>
+      <button class="btn btn-gold" onclick="saveNewStaffPassword()">আপডেট</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'royal_crown_salon_v2';
+  const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwm4uIIMrokC3JgBACFKAB4W8d7RcfQZoMNJ9swAkZIXkWp_mVujnC8I5FR4GEYuS8n/exec';
+  const todayStr = () => new Date().toISOString().split('T')[0];
+  const currMonthStr = () => todayStr().slice(0, 7);
+  const normPhone = (p) => String(p || '').replace(/[^\d]/g, '').replace(/^88/, '');
+  const makeId = (pre) => `${pre}-${Date.now().toString().slice(-5)}-${Math.random().toString(36).slice(2,5).toUpperCase()}`;
+
+  const toMinutes = (hhmm) => {
+    const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+    return (h || 0) * 60 + (m || 0);
+  };
+
+  const defaultStaff = Array.from({ length: 10 }, (_, i) => ({
+    id: `STF-${String(i + 1).padStart(2, '0')}`,
+    name: `Stylist ${i + 1}`,
+    phone: `01700-00000${i}`,
+    password: `123${i}`,
+    salary: 12000,
+    commissionPct: 20,
+    active: true
+  }));
+
+  const defaultData = {
+    updatedAt: Date.now(),
+    settings: {
+      salonName: 'Royal Crown Salon',
+      ownerName: 'Owner',
+      adminPin: '1234',
+      isOpen: true,
+      slotGapMinutes: 30,
+      sheetUrl: DEFAULT_SHEET_URL,
+      tickerNotice: '✨ Royal Crown Salon-এ আপনাকে স্বাগতম! আপনার পছন্দের স্টাইল ও স্টাফ বেছে বুকিং করুন।'
+    },
+    services: [
+      { id: 'S1', category: 'Hair Cut', name: 'Classic Gentleman Cut', price: 200, image: '' },
+      { id: 'S2', category: 'Hair Cut', name: 'Skin Fade Design', price: 300, image: '' },
+      { id: 'S3', category: 'Shaving', name: 'Royal Beard Trim & Shape', price: 150, image: '' },
+      { id: 'S4', category: 'Shaving', name: 'Hot Towel Clean Shave', price: 120, image: '' },
+      { id: 'S5', category: 'Hair Color', name: 'Natural Black Hair Color', price: 500, image: '' },
+      { id: 'S6', category: 'Hair Color', name: 'Fashion Highlight / Dye', price: 900, image: '' },
+      { id: 'S7', category: 'Facial & Care', name: 'Gold Glow Facial', price: 650, image: '' }
+    ],
+    staff: defaultStaff,
+    bookings: [],
+    attendance: {},
+    advances: [],
+    salaryPayments: {},
+    accounts: [] // { id, type: 'RECEIPT'|'PAYMENT', date, mode, category, amount, note, refId }
+  };
+
+  let db = (() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const base = JSON.parse(JSON.stringify(defaultData));
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign(base, parsed);
+      merged.settings = Object.assign(base.settings, parsed.settings || {});
+      if (!merged.settings.sheetUrl) merged.settings.sheetUrl = DEFAULT_SHEET_URL;
+      return merged;
+    } catch { return JSON.parse(JSON.stringify(defaultData)); }
+  })();
+
+  let selectedServiceIds = [];
+  let activeCategory = 'All';
+  let loggedStaffId = null;
+
+  function saveDB() {
+    db.updatedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch { alert('স্টোরেজ লিমিট শেষ!'); }
+    refreshAllUI();
+    pushToGoogleSheet(false);
+  }
+
+  function updateBadge(txt, cls) {
+    const b = document.getElementById('sheetSyncBadge');
+    if (b) { b.textContent = txt; b.className = 'badge ' + cls; }
+  }
+
+  async function pushToGoogleSheet(showAlert = false) {
+    const url = db.settings.sheetUrl;
+    if (!url) return;
+    try {
+      updateBadge('Sheet: Syncing...', 'badge-gold');
+      await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ data: db }) });
+      updateBadge('Sheet: Synced ✓', 'badge-green');
+      if (showAlert) alert('✅ Google Sheet-এ ডাটা পাঠানো হয়েছে!');
+    } catch { updateBadge('Sheet: Error', 'badge-red'); }
+  }
+
+  async function syncFromGoogleSheet(showAlert = false) {
+    const url = db.settings.sheetUrl;
+    if (!url) return;
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      const json = await res.json();
+      if (json && json.ok && json.data && (json.data.updatedAt > db.updatedAt || showAlert)) {
+        const prevUrl = db.settings.sheetUrl;
+        db = Object.assign(JSON.parse(JSON.stringify(defaultData)), json.data);
+        db.settings = Object.assign(JSON.parse(JSON.stringify(defaultData.settings)), db.settings || {});
+        if (!db.settings.sheetUrl) db.settings.sheetUrl = prevUrl || DEFAULT_SHEET_URL;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshAllUI();
+        updateBadge('Sheet: Synced ✓', 'badge-green');
+        if (showAlert) alert('✅ সর্বশেষ ডাটা লোড হয়েছে!');
+      }
+    } catch { updateBadge('Sheet: Local', 'badge-gold'); }
+  }
+
+  function switchPortal(mode) {
+    ['customerPortal', 'staffPortal', 'adminPortal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['btnCustomerMode', 'btnStaffMode', 'btnAdminMode'].forEach(id => document.getElementById(id).classList.remove('active'));
+    if (mode === 'customer') {
+      document.getElementById('customerPortal').classList.remove('hidden');
+      document.getElementById('btnCustomerMode').classList.add('active');
+    } else if (mode === 'staff') {
+      document.getElementById('staffPortal').classList.remove('hidden');
+      document.getElementById('btnStaffMode').classList.add('active');
+      renderStaffPortal();
+    } else {
+      document.getElementById('adminPortal').classList.remove('hidden');
+      document.getElementById('btnAdminMode').classList.add('active');
+    }
+  }
+
+  function openAdminGate() {
+    const pin = prompt('Admin Password দিন:');
+    if (pin === null) return;
+    if (pin === db.settings.adminPin) switchPortal('admin');
+    else alert('ভুল পাসওয়ার্ড!');
+  }
+
+  function openStaffGate() {
+    const id = prompt('আপনার স্টাফ ID লিখুন:');
+    if (!id) return;
+    const stf = db.staff.find(s => s.id.toLowerCase() === id.trim().toLowerCase());
+    if (!stf) return alert('স্টাফ ID পাওয়া যায়নি!');
+    if (!stf.active) return alert('⚠️ আপনার ID বন্ধ (Disabled) করা হয়েছে।');
+    const pass = prompt(`${stf.name}, আপনার পাসওয়ার্ড দিন:`);
+    if (pass === null) return;
+    if (pass === stf.password) {
+      loggedStaffId = stf.id;
+      document.getElementById('stfMonthFilter').value = currMonthStr();
+      switchPortal('staff');
+    } else alert('ভুল পাসওয়ার্ড!');
+  }
+
+  function showCustTab(id, btn) {
+    document.getElementById('custBookTab').classList.add('hidden');
+    document.getElementById('custTrackTab').classList.add('hidden');
+    document.getElementById(id).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function showAdmTab(tabId, btn) {
+    ['admBookingsTab','admAccountsTab','admServicesTab','admStaffTab','admAttTab','admPayrollTab','admSettingsTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function toggleSalonOpen() { db.settings.isOpen = !db.settings.isOpen; saveDB(); }
+
+  function renderHeaderAndTicker() {
+    document.getElementById('hdrSalonName').textContent = db.settings.salonName;
+    document.getElementById('admSalonLabel').textContent = db.settings.salonName;
+    document.getElementById('hdrOwnerName').textContent = db.settings.ownerName;
+
+    const open = db.settings.isOpen;
+    document.getElementById('liveStatusPill').className = 'status-pill ' + (open ? 'status-open' : 'status-closed');
+    document.getElementById('liveStatusText').textContent = open ? 'সেলুন খোলা (OPEN)' : 'সেলুন বন্ধ (CLOSED)';
+    document.getElementById('customerClosedBanner').classList.toggle('hidden', open);
+    document.getElementById('toggleSalonBtn').className = 'btn btn-sm ' + (open ? 'btn-success' : 'btn-danger');
+    document.getElementById('toggleSalonBtn').textContent = open ? '🟢 খোলা' : '🔴 বন্ধ';
+
+    const chips = db.services.map(s => `<span class="ticker-chip">${s.name}: <span>৳${s.price}</span></span>`).join('');
+    const txt = `<span class="ticker-chip">${db.settings.tickerNotice}</span>` + chips;
+    document.getElementById('tickerContent').innerHTML = txt + txt;
+  }
+
+  // CONFLICT CHECKER
+  function hasTimeConflict(staffId, date, time, ignoreBookingId = null) {
+    const gap = Number(db.settings.slotGapMinutes) || 30;
+    const targetMin = toMinutes(time);
+    return db.bookings.find(b => {
+      if (ignoreBookingId && b.id === ignoreBookingId) return false;
+      if (b.staffId !== staffId) return false;
+      if (['Rejected', 'Cancelled'].includes(b.status)) return false;
+      const activeDate = (b.status === 'Time Proposed' && b.proposedDate) ? b.proposedDate : b.date;
+      const activeTime = (b.status === 'Time Proposed' && b.proposedTime) ? b.proposedTime : b.time;
+      if (activeDate !== date) return false;
+      return Math.abs(toMinutes(activeTime) - targetMin) < gap;
+    });
+  }
+
+  function renderStaffSlotInfo() {
+    const staffId = document.getElementById('bkStaffSelect').value;
+    const date = document.getElementById('bkDate').value;
+    const time = document.getElementById('bkTime').value;
+    const box = document.getElementById('slotConflictBox');
+    const conflict = hasTimeConflict(staffId, date, time);
+    if (conflict) {
+      box.classList.remove('hidden');
+      box.innerHTML = `⚠️ এই স্টাফের <strong>${conflict.date} ${conflict.time}</strong>-এর কাছাকাছি আরেকটি বুকিং আছে (${db.settings.slotGapMinutes || 30} মিনিট গ্যাপ প্রয়োজন)। অন্য সময় বা স্টাফ বেছে নিন।`;
+    } else box.classList.add('hidden');
+  }
+
+  // CUSTOMER SERVICES & BOOKING
+  function renderCustomerServices() {
+    const cats = ['All', ...new Set(db.services.map(s => s.category))];
+    document.getElementById('custCatPills').innerHTML = cats.map(c =>
+      `<button class="cat-pill ${activeCategory === c ? 'active' : ''}" onclick="activeCategory='${c}';renderCustomerServices()">${c}</button>`
+    ).join('');
+
+    const list = activeCategory === 'All' ? db.services : db.services.filter(s => s.category === activeCategory);
+    document.getElementById('custServiceGrid').innerHTML = list.map(s => {
+      const sel = selectedServiceIds.includes(s.id);
+      return `<div class="service-card ${sel ? 'selected' : ''}" onclick="toggleSelectService('${s.id}')">
+        <div>
+          <div class="service-img">${s.image ? `<img src="${s.image}" alt="${s.name}"/>` : '✂️'}</div>
+          <span class="badge badge-gold">${s.category}</span>
+          <div style="font-weight:700; margin-top:4px; color:var(--primary-dark);">${s.name}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <strong style="color:var(--primary);">৳ ${s.price}</strong>
+          <span class="badge ${sel ? 'badge-green' : 'badge-dark'}">${sel ? '✓ Selected' : '+ Select'}</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    const chosen = db.services.filter(s => selectedServiceIds.includes(s.id));
+    document.getElementById('selectedServicesText').textContent = chosen.length ? chosen.map(c => c.name).join(', ') : 'কোনোটিই নির্বাচন করা হয়নি';
+    document.getElementById('custCartTotal').textContent = chosen.reduce((sum, c) => sum + c.price, 0);
+
+    const activeStaff = db.staff.filter(s => s.active);
+    document.getElementById('bkStaffSelect').innerHTML = activeStaff.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+    renderStaffSlotInfo();
+  }
+
+  function toggleSelectService(id) {
+    if (selectedServiceIds.includes(id)) selectedServiceIds = selectedServiceIds.filter(x => x !== id);
+    else selectedServiceIds.push(id);
+    renderCustomerServices();
+  }
+
+  function checkPreviousStaffHistory() {
+    const phone = normPhone(document.getElementById('bkCustPhone').value);
+    const box = document.getElementById('prevStaffHintBox');
+    if (phone.length < 10) { box.classList.add('hidden'); return; }
+    const last = db.bookings.find(b => normPhone(b.phone) === phone);
+    if (last) {
+      const stf = db.staff.find(s => s.id === last.staffId);
+      box.classList.remove('hidden');
+      box.innerHTML = `💡 গতবার (${last.date}) আপনি <strong>${stf ? stf.name : last.staffName}</strong>-এর কাছে সার্ভিস নিয়েছিলেন।`;
+      if (!document.getElementById('bkCustName').value) document.getElementById('bkCustName').value = last.customerName;
+      if (stf && stf.active) document.getElementById('bkStaffSelect').value = stf.id;
+      renderStaffSlotInfo();
+    } else box.classList.add('hidden');
+  }
+
+  function submitBooking() {
+    const chosen = db.services.filter(s => selectedServiceIds.includes(s.id));
+    if (!chosen.length) return alert('কমপক্ষে একটি সার্ভিস সিলেক্ট করুন!');
+    const phone = normPhone(document.getElementById('bkCustPhone').value);
+    const customerName = document.getElementById('bkCustName').value.trim();
+    const date = document.getElementById('bkDate').value || todayStr();
+    const time = document.getElementById('bkTime').value || '18:00';
+    const staffId = document.getElementById('bkStaffSelect').value;
+    const note = document.getElementById('bkNote').value.trim();
+    if (!customerName || phone.length < 10) return alert('সঠিক নাম ও মোবাইল নম্বর দিন!');
+
+    const conflict = hasTimeConflict(staffId, date, time);
+    if (conflict) return alert(`⚠️ এই সময়ে (${conflict.date} ${conflict.time}) স্টাফের বুকিং আছে। অন্য সময় দিন।`);
+
+    const stf = db.staff.find(s => s.id === staffId);
+    const total = chosen.reduce((s, c) => s + c.price, 0);
+    const commPct = stf ? stf.commissionPct : 0;
+
+    db.bookings.unshift({
+      id: makeId('BK'),
+      date, time, customerName, phone,
+      staffId, staffName: stf ? stf.name : staffId,
+      services: chosen.map(c => c.name),
+      total,
+      commissionPct: commPct,
+      commissionAmt: +(total * commPct / 100).toFixed(0),
+      note,
+      status: 'Sent to Staff',
+      proposedDate: '',
+      proposedTime: '',
+      remarks: ''
+    });
+
+    selectedServiceIds = [];
+    document.getElementById('bkNote').value = '';
+    document.getElementById('trackPhoneInput').value = phone;
+    saveDB();
+    alert('✅ বুকিং সরাসরি Staff ID-তে পাঠানো হয়েছে!');
+  }
+
+  function renderCustomerBookings() {
+    const phone = normPhone(document.getElementById('trackPhoneInput').value);
+    const box = document.getElementById('custBookingList');
+    if (!phone) return;
+    const list = db.bookings.filter(b => normPhone(b.phone) === phone);
+    if (!list.length) { box.innerHTML = '<p style="color:var(--muted);">এই নম্বরে কোনো বুকিং নেই।</p>'; return; }
+
+    box.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>মূল সময়</th><th>স্টাফ</th><th>সার্ভিস</th><th>বিল</th><th>স্ট্যাটাস</th><th>Staff-এর প্রস্তাবিত সময়</th><th>আপনার Action</th></tr></thead>
+      <tbody>${list.map(b => {
+        const isProposed = b.status === 'Time Proposed';
+        const actions = isProposed
+          ? `<button class="btn btn-success btn-sm" onclick="customerRespondTime('${b.id}','OK')">✓ OK / Accept</button>
+             <button class="btn btn-info btn-sm" onclick="customerRequestAnotherTime('${b.id}')">🕒 Another Time</button>
+             <button class="btn btn-danger btn-sm" onclick="customerCancelBooking('${b.id}')">✕ Cancel</button>`
+          : (['Sent to Staff', 'Accepted', 'Customer Reschedule Req'].includes(b.status)
+              ? `<button class="btn btn-danger btn-sm" onclick="customerCancelBooking('${b.id}')">Cancel</button>`
+              : '-');
+        return `<tr>
+          <td>${b.date} ${b.time}</td>
+          <td>${b.staffName}</td>
+          <td>${b.services.join(', ')}</td>
+          <td>৳ ${b.total}</td>
+          <td><span class="badge ${b.status === 'Accepted' || b.status === 'Completed' ? 'badge-green' : (isProposed ? 'badge-blue' : 'badge-gold')}">${b.status}</span></td>
+          <td>${isProposed ? `<strong>${b.proposedDate} ${b.proposedTime}</strong><br><small>${b.remarks || ''}</small>` : (b.remarks || '-')}</td>
+          <td>${actions}</td>
+        </tr>`;
+      }).join('')}</tbody></table></div>`;
+  }
+
+  function customerRespondTime(id, ans) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b || ans !== 'OK') return;
+    if (hasTimeConflict(b.staffId, b.proposedDate, b.proposedTime, b.id)) {
+      return alert('⚠️ এই সময়ে অন্য বুকিং লেগে গেছে। Another Time রিকোয়েস্ট করুন।');
+    }
+    b.date = b.proposedDate;
+    b.time = b.proposedTime;
+    b.status = 'Accepted';
+    b.remarks = 'Customer accepted proposed time';
+    saveDB();
+    renderCustomerBookings();
+    alert('✅ নতুন সময় কনফার্ম হয়েছে!');
+  }
+
+  function customerRequestAnotherTime(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b) return;
+    const nd = prompt('কোন তারিখে আসতে চান (YYYY-MM-DD):', b.date);
+    if (!nd) return;
+    const nt = prompt('কোন সময়ে আসতে চান (HH:MM):', b.time);
+    if (!nt) return;
+    b.date = nd;
+    b.time = nt;
+    b.status = 'Customer Reschedule Req';
+    b.remarks = `Customer requested ${nd} ${nt}`;
+    saveDB();
+    renderCustomerBookings();
+    alert('✅ আপনার নতুন সময় রিকোয়েস্ট Staff-এর কাছে পাঠানো হয়েছে।');
+  }
+
+  function customerCancelBooking(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b || !confirm('বুকিংটি বাতিল করবেন?')) return;
+    b.status = 'Cancelled';
+    b.remarks = 'Cancelled by customer';
+    saveDB();
+    renderCustomerBookings();
+  }
+
+  // STAFF BOOKING ACTIONS
+  function renderStaffBookings() {
+    const tbody = document.getElementById('stfBookingsBody');
+    if (!tbody || !loggedStaffId) return;
+    const list = db.bookings.filter(b => b.staffId === loggedStaffId);
+    tbody.innerHTML = !list.length
+      ? '<tr><td colspan="6">কোনো বুকিং নেই।</td></tr>'
+      : list.map(b => {
+          const canAct = ['Sent to Staff', 'Customer Reschedule Req'].includes(b.status);
+          return `<tr>
+            <td>${b.date}<br><small>${b.time}</small></td>
+            <td><strong>${b.customerName}</strong><br><small>${b.phone}</small></td>
+            <td>${b.services.join(', ')}</td>
+            <td>৳ ${b.total}<br><small>Comm: ৳${b.commissionAmt}</small></td>
+            <td><span class="badge ${b.status === 'Accepted' || b.status === 'Completed' ? 'badge-green' : (b.status === 'Rejected' || b.status === 'Cancelled' ? 'badge-red' : 'badge-blue')}">${b.status}</span><br><small>${b.remarks || ''}</small></td>
+            <td>${canAct
+              ? `<button class="btn btn-success btn-sm" onclick="staffAcceptBooking('${b.id}')">✓ Accept</button>
+                 <button class="btn btn-info btn-sm" onclick="openProposeTimeModal('${b.id}')">🕒 New Time</button>
+                 <button class="btn btn-danger btn-sm" onclick="staffRejectBooking('${b.id}')">✕ Reject</button>`
+              : '-'}</td>
+          </tr>`;
+        }).join('');
+  }
+
+  function staffAcceptBooking(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b || b.staffId !== loggedStaffId) return;
+    if (hasTimeConflict(b.staffId, b.date, b.time, b.id)) {
+      return alert('⚠️ এই সময়ে কনফ্লিক্ট আছে! New Time প্রস্তাব করুন।');
+    }
+    b.status = 'Accepted';
+    b.remarks = 'Accepted by staff';
+    saveDB();
+  }
+
+  function staffRejectBooking(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b || b.staffId !== loggedStaffId) return;
+    const reason = prompt('Reject করার কারণ লিখুন:') || 'Unavailable';
+    b.status = 'Rejected';
+    b.remarks = reason;
+    saveDB();
+  }
+
+  function openProposeTimeModal(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('propBookingId').value = id;
+    document.getElementById('propDate').value = b.date;
+    document.getElementById('propTime').value = b.time;
+    document.getElementById('propNote').value = '';
+    document.getElementById('proposeTimeModal').classList.remove('hidden');
+  }
+
+  function submitStaffProposedTime() {
+    const id = document.getElementById('propBookingId').value;
+    const b = db.bookings.find(x => x.id === id);
+    if (!b) return;
+    const pd = document.getElementById('propDate').value;
+    const pt = document.getElementById('propTime').value;
+    const pn = document.getElementById('propNote').value.trim();
+    if (!pd || !pt) return alert('নতুন তারিখ ও সময় দিন!');
+    if (hasTimeConflict(b.staffId, pd, pt, b.id)) {
+      return alert('⚠️ প্রস্তাবিত এই সময়েও অন্য বুকিং আছে!');
+    }
+    b.proposedDate = pd;
+    b.proposedTime = pt;
+    b.status = 'Time Proposed';
+    b.remarks = pn || `Staff proposed ${pd} ${pt}`;
+    document.getElementById('proposeTimeModal').classList.add('hidden');
+    saveDB();
+    alert('✅ নতুন সময় Customer-এর ফোনে পাঠানো হয়েছে!');
+  }
+
+  // ADMIN BOOKINGS REPORT & BILLING COMPLETION
+  function renderAdminBookings() {
+    const filter = document.getElementById('admStatusFilter')?.value || 'ALL';
+    const acc = db.bookings.filter(b => ['Accepted', 'Completed'].includes(b.status)).length;
+    const rej = db.bookings.filter(b => b.status === 'Rejected').length;
+    const prop = db.bookings.filter(b => b.status === 'Time Proposed').length;
+    const wait = db.bookings.filter(b => ['Sent to Staff', 'Customer Reschedule Req'].includes(b.status)).length;
+
+    document.getElementById('admBookingStats').innerHTML = `
+      <div class="stat-box"><div class="label">Accepted / Done</div><div class="val" style="color:var(--success);">${acc}</div></div>
+      <div class="stat-box"><div class="label">Rejected</div><div class="val" style="color:var(--danger);">${rej}</div></div>
+      <div class="stat-box"><div class="label">Time Proposed</div><div class="val" style="color:var(--info);">${prop}</div></div>
+      <div class="stat-box"><div class="label">Waiting Staff</div><div class="val">${wait}</div></div>`;
+
+    const rows = filter === 'ALL' ? db.bookings : db.bookings.filter(b => b.status === filter);
+    document.getElementById('admBookingsBody').innerHTML = !rows.length
+      ? '<tr><td colspan="8">কোনো বুকিং নেই।</td></tr>'
+      : rows.map(b => `<tr>
+          <td>${b.date} ${b.time}</td>
+          <td><strong>${b.customerName}</strong><br><small>${b.phone}</small></td>
+          <td>${b.services.join(', ')}</td>
+          <td>${b.staffName} (${b.staffId})</td>
+          <td>৳ ${b.total}<br><small>Comm: ৳${b.commissionAmt}</small></td>
+          <td><span class="badge ${b.status === 'Accepted' || b.status === 'Completed' ? 'badge-green' : (b.status === 'Rejected' || b.status === 'Cancelled' ? 'badge-red' : 'badge-blue')}">${b.status}</span></td>
+          <td>${b.status === 'Time Proposed' ? `<strong>${b.proposedDate} ${b.proposedTime}</strong><br>` : ''}<small>${b.remarks || '-'}</small></td>
+          <td>${b.status === 'Accepted'
+            ? `<button class="btn btn-success btn-sm" onclick="completeBookingAndPostReceipt('${b.id}')">💰 Complete & Receipt</button>`
+            : '-'}</td>
+        </tr>`).join('');
+  }
+
+  function completeBookingAndPostReceipt(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b) return;
+    const mode = prompt('Payment Mode লিখুন (Cash / bKash/Nagad / Bank / Card):', 'Cash') || 'Cash';
+    b.status = 'Completed';
+    db.accounts.unshift({
+      id: makeId('RCP'),
+      type: 'RECEIPT',
+      date: todayStr(),
+      mode,
+      category: 'Salon Service',
+      amount: b.total,
+      note: `${b.customerName} - ${b.services.join(', ')} (${b.staffName})`,
+      refId: b.id
+    });
+    saveDB();
+    alert('✅ সার্ভিস Completed ও Accounts Receipts-এ জমা হয়েছে!');
+  }
+
+  function downloadBookingsCSV() {
+    if (!db.bookings.length) return alert('ডাটা নেই।');
+    const csv = 'ID,Date,Time,Customer,Phone,Staff,Services,Total,Commission,Status,ProposedDate,ProposedTime,Remarks\n' +
+      db.bookings.map(b => `${b.id},${b.date},${b.time},"${b.customerName}",${b.phone},"${b.staffName}","${b.services.join(' | ')}",${b.total},${b.commissionAmt},${b.status},${b.proposedDate || ''},${b.proposedTime || ''},"${(b.remarks || '').replace(/"/g,'""')}"`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `Salon_Staff_Report_${todayStr()}.csv`;
+    a.click();
+  }
+
+  // ACCOUNTS / RECEIPTS & PAYMENTS / INCOME & EXPENSES
+  function addAccountEntry() {
+    const type = document.getElementById('accEntryType').value;
+    const date = document.getElementById('accEntryDate').value || todayStr();
+    const mode = document.getElementById('accEntryMode').value;
+    const amount = parseFloat(document.getElementById('accEntryAmt').value) || 0;
+    const category = document.getElementById('accEntryCat').value;
+    const note = document.getElementById('accEntryNote').value.trim();
+    if (amount <= 0) return alert('সঠিক টাকার পরিমাণ দিন!');
+    db.accounts.unshift({ id: makeId(type === 'RECEIPT' ? 'RCP' : 'PAY'), type, date, mode, category, amount, note, refId: '' });
+    document.getElementById('accEntryAmt').value = '';
+    document.getElementById('accEntryNote').value = '';
+    saveDB();
+  }
+
+  function deleteAccountEntry(id) {
+    if (!confirm('এন্ট্রিটি মুছবেন?')) return;
+    db.accounts = db.accounts.filter(a => a.id !== id);
+    saveDB();
+  }
+
+  function renderAccountsLedger() {
+    const m = document.getElementById('accStatementMonth').value || currMonthStr();
+    const rows = db.accounts.filter(a => a.date.startsWith(m));
+    const totalReceipt = rows.filter(r => r.type === 'RECEIPT').reduce((s, r) => s + r.amount, 0);
+    const totalPayment = rows.filter(r => r.type === 'PAYMENT').reduce((s, r) => s + r.amount, 0);
+    const cashReceipts = rows.filter(r => r.type === 'RECEIPT' && r.mode === 'Cash').reduce((s, r) => s + r.amount, 0);
+    const cashPayments = rows.filter(r => r.type === 'PAYMENT' && r.mode === 'Cash').reduce((s, r) => s + r.amount, 0);
+
+    document.getElementById('accSummaryCards').innerHTML = `
+      <div class="stat-box"><div class="label">Total Receipts / Income</div><div class="val" style="color:var(--success);">৳ ${totalReceipt.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">Total Payments / Expense</div><div class="val" style="color:var(--danger);">৳ ${totalPayment.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">Net Surplus / Deficit</div><div class="val">৳ ${(totalReceipt - totalPayment).toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">Cash in Hand (Est.)</div><div class="val">৳ ${(cashReceipts - cashPayments).toFixed(0)}</div></div>`;
+
+    document.getElementById('accLedgerBody').innerHTML = !rows.length
+      ? '<tr><td colspan="8">এই মাসে কোনো হিসাব নেই।</td></tr>'
+      : rows.map(r => `<tr>
+          <td>${r.date}</td>
+          <td><span class="badge ${r.type === 'RECEIPT' ? 'badge-green' : 'badge-red'}">${r.type}</span></td>
+          <td>${r.category}</td>
+          <td>${r.mode}</td>
+          <td>${r.note || '-'}</td>
+          <td style="color:var(--success); font-weight:700;">${r.type === 'RECEIPT' ? '৳ ' + r.amount : '-'}</td>
+          <td style="color:var(--danger); font-weight:700;">${r.type === 'PAYMENT' ? '৳ ' + r.amount : '-'}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteAccountEntry('${r.id}')">✕</button></td>
+        </tr>`).join('');
+  }
+
+  function printAccountsStatement() {
+    const m = document.getElementById('accStatementMonth').value || currMonthStr();
+    const rows = db.accounts.filter(a => a.date.startsWith(m));
+    const w = window.open('', '_blank', 'width=850,height=650');
+    w.document.write(`<h2>${db.settings.salonName} - Receipts & Payments (${m})</h2>
+      <table border="1" cellspacing="0" cellpadding="8" style="width:100%">
+        <tr><th>Date</th><th>Type</th><th>Category</th><th>Mode</th><th>Note</th><th>Receipt</th><th>Payment</th></tr>
+        ${rows.map(r => `<tr><td>${r.date}</td><td>${r.type}</td><td>${r.category}</td><td>${r.mode}</td><td>${r.note||''}</td><td>${r.type==='RECEIPT'?r.amount:''}</td><td>${r.type==='PAYMENT'?r.amount:''}</td></tr>`).join('')}
+      </table>`);
+    w.document.close(); w.print();
+  }
+
+  // SERVICES, STAFF, ATTENDANCE, PAYROLL
+  function compressImage(file) {
+    return new Promise((res) => {
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 360; c.height = Math.min(Math.round(img.height * (360 / img.width)), 280);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.55));
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function addNewService() {
+    const category = document.getElementById('srvCat').value;
+    const name = document.getElementById('srvName').value.trim();
+    const price = parseFloat(document.getElementById('srvPrice').value) || 0;
+    const file = document.getElementById('srvImgFile').files[0];
+    if (!name || price <= 0) return alert('নাম ও মূল্য দিন!');
+    const image = file ? await compressImage(file) : '';
+    db.services.push({ id: makeId('SRV'), category, name, price, image });
+    document.getElementById('srvName').value = ''; document.getElementById('srvPrice').value = ''; document.getElementById('srvImgFile').value = '';
+    saveDB();
+  }
+
+  function renderAdminServices() {
+    document.getElementById('admServicesBody').innerHTML = db.services.map(s => `<tr>
+      <td>${s.image ? `<img src="${s.image}" class="thumb-sm"/>` : '✂️'}</td>
+      <td>${s.category}</td><td><strong>${s.name}</strong></td><td>৳ ${s.price}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="db.services=db.services.filter(x=>x.id!=='${s.id}');saveDB()">মুছুন</button></td>
+    </tr>`).join('');
+  }
+
+  function renderAdminStaff() {
+    document.getElementById('admStaffBody').innerHTML = db.staff.map((s, idx) => `<tr>
+      <td><strong>${s.id}</strong></td><td>${s.name}</td><td>${s.phone}</td><td>৳ ${s.salary}</td><td>${s.commissionPct}%</td>
+      <td><span class="badge ${s.active ? 'badge-green' : 'badge-red'}">${s.active ? 'Active' : 'ID OFF'}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openStaffModal(${idx})">✏️ Edit</button>
+        <button class="btn btn-sm ${s.active ? 'btn-danger' : 'btn-success'}" onclick="db.staff[${idx}].active=!db.staff[${idx}].active;saveDB()">${s.active ? 'ID Off' : 'Turn On'}</button>
+      </td>
+    </tr>`).join('');
+    document.getElementById('advStaffSelect').innerHTML = db.staff.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+  }
+
+  function openStaffModal(idx = -1) {
+    document.getElementById('editStaffIdx').value = idx;
+    if (idx >= 0) {
+      const s = db.staff[idx];
+      ['mStfId','mStfName','mStfPhone','mStfPass','mStfSalary','mStfComm'].forEach((id, k) => {
+        const keys = ['id','name','phone','password','salary','commissionPct'];
+        document.getElementById(id).value = s[keys[k]];
+      });
+      document.getElementById('mStfActive').value = String(s.active);
+    } else {
+      document.getElementById('mStfId').value = `STF-${db.staff.length + 1}`;
+      document.getElementById('mStfName').value = ''; document.getElementById('mStfPhone').value = '';
+      document.getElementById('mStfPass').value = ''; document.getElementById('mStfSalary').value = 12000;
+      document.getElementById('mStfComm').value = 20; document.getElementById('mStfActive').value = 'true';
+    }
+    document.getElementById('staffModal').classList.remove('hidden');
+  }
+
+  function closeStaffModal() { document.getElementById('staffModal').classList.add('hidden'); }
+
+  function saveStaffFromModal() {
+    const idx = parseInt(document.getElementById('editStaffIdx').value);
+    const existingPass = idx >= 0 ? db.staff[idx].password : '1234';
+    const obj = {
+      id: document.getElementById('mStfId').value.trim(),
+      name: document.getElementById('mStfName').value.trim(),
+      phone: document.getElementById('mStfPhone').value.trim(),
+      password: document.getElementById('mStfPass').value.trim() || existingPass,
+      salary: parseFloat(document.getElementById('mStfSalary').value) || 0,
+      commissionPct: parseFloat(document.getElementById('mStfComm').value) || 0,
+      active: document.getElementById('mStfActive').value === 'true'
+    };
+    if (!obj.id || !obj.name) return alert('ID ও নাম দিন!');
+    if (idx >= 0) db.staff[idx] = obj; else db.staff.push(obj);
+    closeStaffModal(); saveDB();
+  }
+
+  function renderAdminAttendance() {
+    const d = document.getElementById('attDateInput').value || todayStr();
+    const dayLog = db.attendance[d] || {};
+    document.getElementById('admAttBody').innerHTML = db.staff.filter(s => s.active).map(s => {
+      const rec = dayLog[s.id] || { status: 'Present', note: '' };
+      return `<tr>
+        <td><strong>${s.name}</strong></td><td>${s.id}</td>
+        <td><select onchange="setAttendance('${d}','${s.id}',this.value)">
+          <option value="Present" ${rec.status==='Present'?'selected':''}>🟢 Present</option>
+          <option value="Absent" ${rec.status==='Absent'?'selected':''}>🔴 Absent</option>
+          <option value="Leave" ${rec.status==='Leave'?'selected':''}>🟡 Leave</option>
+        </select></td>
+        <td><input type="text" value="${rec.note||''}" onblur="setAttNote('${d}','${s.id}',this.value)" /></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function setAttendance(date, staffId, status) {
+    if (!db.attendance[date]) db.attendance[date] = {};
+    db.attendance[date][staffId] = { status, note: db.attendance[date][staffId]?.note || '' };
+    saveDB();
+  }
+
+  function setAttNote(date, staffId, note) {
+    if (!db.attendance[date]) db.attendance[date] = {};
+    db.attendance[date][staffId] = { status: db.attendance[date][staffId]?.status || 'Present', note };
+    saveDB();
+  }
+
+  function addStaffAdvance() {
+    const staffId = document.getElementById('advStaffSelect').value;
+    const date = document.getElementById('advDate').value || todayStr();
+    const amount = parseFloat(document.getElementById('advAmount').value) || 0;
+    const note = document.getElementById('advNote').value.trim();
+    if (!staffId || amount <= 0) return alert('সঠিক পরিমাণ দিন!');
+    db.advances.unshift({ id: makeId('ADV'), staffId, date, amount, note });
+    db.accounts.unshift({ id: makeId('PAY'), type: 'PAYMENT', date, mode: 'Cash', category: 'Staff Salary/Advance', amount, note: `Advance to ${staffId}: ${note}`, refId: staffId });
+    document.getElementById('advAmount').value = ''; document.getElementById('advNote').value = '';
+    saveDB();
+  }
+
+  function renderAdminPayroll() {
+    const m = document.getElementById('payrollMonth').value || currMonthStr();
+    document.getElementById('admPayrollBody').innerHTML = db.staff.map(s => {
+      const works = db.bookings.filter(b => b.staffId === s.id && ['Accepted','Completed'].includes(b.status) && b.date.startsWith(m));
+      const sales = works.reduce((a, b) => a + b.total, 0);
+      const comm = works.reduce((a, b) => a + b.commissionAmt, 0);
+      const adv = db.advances.filter(a => a.staffId === s.id && a.date.startsWith(m)).reduce((x, y) => x + y.amount, 0);
+      let absent = 0;
+      Object.keys(db.attendance).forEach(dt => { if (dt.startsWith(m) && db.attendance[dt][s.id]?.status === 'Absent') absent++; });
+      const net = s.salary + comm - adv;
+      const key = `${m}_${s.id}`;
+      const paid = !!db.salaryPayments[key];
+      return `<tr>
+        <td><strong>${s.name}</strong><br><small>${s.id}</small></td>
+        <td>${works.length}</td><td>৳ ${sales}</td><td>৳ ${comm}</td><td>৳ ${s.salary}</td>
+        <td style="color:var(--danger);">- ৳ ${adv}</td><td>${absent} দিন</td>
+        <td><strong>৳ ${net}</strong></td>
+        <td>${paid ? '<span class="badge badge-green">Paid ✓</span>' : `<button class="btn btn-gold btn-sm" onclick="payStaffSalary('${key}','${s.id}',${net},'${m}')">Pay Now</button>`}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function payStaffSalary(key, staffId, amount, monthStr) {
+    if (!confirm('বেতন পরিশোধ ও Accounts Payment-এ এন্ট্রি করবেন?')) return;
+    db.salaryPayments[key] = true;
+    if (amount > 0) {
+      db.accounts.unshift({ id: makeId('PAY'), type: 'PAYMENT', date: todayStr(), mode: 'Cash', category: 'Staff Salary/Advance', amount, note: `Salary (${monthStr}) - ${staffId}`, refId: staffId });
+    }
+    saveDB();
+  }
+
+  function renderStaffPortal() {
+    if (!loggedStaffId) return;
+    const s = db.staff.find(x => x.id === loggedStaffId);
+    if (!s) return;
+    const m = document.getElementById('stfMonthFilter').value || currMonthStr();
+    document.getElementById('stfPortalName').textContent = s.name;
+    document.getElementById('stfPortalId').textContent = s.id;
+    renderStaffBookings();
+
+    const works = db.bookings.filter(b => b.staffId === s.id && ['Accepted','Completed'].includes(b.status) && b.date.startsWith(m));
+    const comm = works.reduce((a, b) => a + b.commissionAmt, 0);
+    const advs = db.advances.filter(a => a.staffId === s.id && a.date.startsWith(m));
+    const totalAdv = advs.reduce((x, y) => x + y.amount, 0);
+
+    document.getElementById('stfStatsGrid').innerHTML = `
+      <div class="stat-box"><div class="label">Accepted/Done</div><div class="val">${works.length}</div></div>
+      <div class="stat-box"><div class="label">আমার কমিশন</div><div class="val">৳ ${comm}</div></div>
+      <div class="stat-box"><div class="label">মোট অ্যাডভান্স</div><div class="val" style="color:var(--danger);">৳ ${totalAdv}</div></div>
+      <div class="stat-box"><div class="label">আনুমানিক নিট পাওনা</div><div class="val" style="color:var(--success);">৳ ${s.salary + comm - totalAdv}</div></div>`;
+
+    document.getElementById('stfWorkBody').innerHTML = !works.length ? '<tr><td colspan="5">কোনো রেকর্ড নেই।</td></tr>' : works.map(w => `<tr><td>${w.date}</td><td>${w.customerName}</td><td>${w.services.join(', ')}</td><td>৳ ${w.total}</td><td><strong>৳ ${w.commissionAmt}</strong></td></tr>`).join('');
+    document.getElementById('stfAdvBody').innerHTML = !advs.length ? '<tr><td colspan="3">কোনো অ্যাডভান্স নেই।</td></tr>' : advs.map(a => `<tr><td>${a.date}</td><td>৳ ${a.amount}</td><td>${a.note||'-'}</td></tr>`).join('');
+
+    const attRows = Object.keys(db.attendance).filter(dt => dt.startsWith(m) && db.attendance[dt][s.id]).sort().reverse();
+    document.getElementById('stfAttBody').innerHTML = !attRows.length ? '<tr><td colspan="3">কোনো উপস্থিতি এন্ট্রি নেই।</td></tr>' : attRows.map(dt => {
+      const r = db.attendance[dt][s.id];
+      const cls = r.status === 'Present' ? 'badge-green' : (r.status === 'Absent' ? 'badge-red' : 'badge-gold');
+      return `<tr><td>${dt}</td><td><span class="badge ${cls}">${r.status}</span></td><td>${r.note||'-'}</td></tr>`;
+    }).join('');
+  }
+
+  function openChangeStaffPassModal() {
+    document.getElementById('oldStfPass').value = ''; document.getElementById('newStfPass').value = '';
+    document.getElementById('staffPassModal').classList.remove('hidden');
+  }
+
+  function saveNewStaffPassword() {
+    const s = db.staff.find(x => x.id === loggedStaffId);
+    if (!s) return;
+    if (document.getElementById('oldStfPass').value !== s.password) return alert('বর্তমান পাসওয়ার্ড ভুল!');
+    const np = document.getElementById('newStfPass').value.trim();
+    if (np.length < 3) return alert('কমপক্ষে ৩ অক্ষর দিন!');
+    s.password = np;
+    document.getElementById('staffPassModal').classList.add('hidden');
+    saveDB();
+    alert('✅ পাসওয়ার্ড পরিবর্তন হয়েছে!');
+  }
+
+  function loadSettings() {
+    document.getElementById('setSalonName').value = db.settings.salonName;
+    document.getElementById('setOwnerName').value = db.settings.ownerName;
+    document.getElementById('setAdminPin').value = db.settings.adminPin;
+    document.getElementById('setSlotGap').value = db.settings.slotGapMinutes || 30;
+    document.getElementById('setTickerNotice').value = db.settings.tickerNotice;
+    document.getElementById('setSheetUrl').value = db.settings.sheetUrl || DEFAULT_SHEET_URL;
+  }
+
+  function saveSettings() {
+    db.settings.salonName = document.getElementById('setSalonName').value.trim() || 'Royal Crown Salon';
+    db.settings.ownerName = document.getElementById('setOwnerName').value.trim() || 'Owner';
+    db.settings.adminPin = document.getElementById('setAdminPin').value.trim() || '1234';
+    db.settings.slotGapMinutes = parseInt(document.getElementById('setSlotGap').value) || 30;
+    db.settings.tickerNotice = document.getElementById('setTickerNotice').value.trim();
+    db.settings.sheetUrl = document.getElementById('setSheetUrl').value.trim() || DEFAULT_SHEET_URL;
+    saveDB();
+    alert('✅ সেটিংস সেভ হয়েছে!');
+  }
+
+  function exportBackupJSON() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+    a.download = `RoyalCrownSalon_Backup_${todayStr()}.json`;
+    a.click();
+  }
+
+  function refreshAllUI() {
+    renderHeaderAndTicker();
+    renderCustomerServices();
+    renderAdminBookings();
+    renderAccountsLedger();
+    renderAdminServices();
+    renderAdminStaff();
+    renderAdminAttendance();
+    renderAdminPayroll();
+    loadSettings();
+    if (document.getElementById('trackPhoneInput').value) renderCustomerBookings();
+    if (loggedStaffId) renderStaffPortal();
+  }
+
+  document.getElementById('bkDate').value = todayStr();
+  document.getElementById('attDateInput').value = todayStr();
+  document.getElementById('advDate').value = todayStr();
+  document.getElementById('accEntryDate').value = todayStr();
+  document.getElementById('payrollMonth').value = currMonthStr();
+  document.getElementById('accStatementMonth').value = currMonthStr();
+  refreshAllUI();
+  syncFromGoogleSheet(false);
+</script>
+</body>
+</html>
